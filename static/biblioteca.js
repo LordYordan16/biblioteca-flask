@@ -1,3 +1,17 @@
+document.addEventListener("DOMContentLoaded", function() {
+    let formulario = document.getElementById("formPrestamo");
+
+    if (formulario) {
+        formulario.addEventListener("submit", function(evento) {
+            evento.preventDefault(); // Evitar que la página se recargue.
+            registrarPrestamo();
+        });
+
+        cargarLibros();
+        cargarPrestamos();
+    }
+});
+
 function listarLibros() {
 
     fetch("/api/libros")
@@ -156,7 +170,7 @@ function modificarLibro() {
     let titulo = document.getElementById("editarTitulo").value;
     let autor = document.getElementById("editarAutor").value;
     let stock = document.getElementById("editarStock").value;
-s
+
     if (titulo.trim() == "" || autor.trim() == "" || stock == "") {
         alert("Complete todos los campos");
         return;
@@ -219,7 +233,7 @@ function eliminarLibro(id) {
             alert(data.mensaje);
 
             // Actualizar el listado
-            cargarLibros();
+            listarLibros();
         }
     })
     .catch(error => console.log(error));

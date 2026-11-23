@@ -2,6 +2,7 @@ import os
 from dotenv import load_dotenv
 from flask import Flask, request, jsonify, render_template
 from flask_mysqldb import MySQL
+from flask_jwt_extended import JWTManager, create_access_token, jwt_required
 
 load_dotenv(override=True)
 
@@ -13,13 +14,27 @@ app.config['MYSQL_USER']= os.environ['DB_USER']
 app.config['MYSQL_PASSWORD'] = os.environ['DB_PASSWORD']
 app.config['MYSQL_DB'] = os.environ['DB_NAME']
 app.config['MYSQL_CURSORCLASS'] = 'DictCursor'
+app.config['JWT_SECRET_KEY'] = os.environ['JWT_SECRET']
 
 mysql = MySQL(app)
+jwt = JWTManager(app)
+
 
 @app.route('/')
 def inicio():
     #return f"Conexion  BD biblioteca funcionando!!!!"
     return jsonify({"mensaje":"API Biblioteca funcionando"})
+
+@app.route('/login', methods=['POST'])
+def login():
+    data = request.get_json()
+    username = data['username']
+    password = data['password']
+    if username == 'admin' and password == '123':
+        #return jsonify({"token": "12345"})
+        token = create_access_token(identity=username)
+        return jsonify(access_token=token)
+    return jsonify({"error": "credenciales incorrectas"}),401
 
 @app.route('/libros')
 def lista_de_libros():
@@ -45,6 +60,7 @@ def listado_de_prestamos():
 
 # GET /api/libros/
 @app.route('/api/libros/', methods = ['GET'])
+@jwt_required()
 def listar_libros():
     cursor = mysql.connection.cursor()
     sql = "SELECT * FROM libros"
@@ -55,6 +71,7 @@ def listar_libros():
 
 #GET /api/libros/<id>
 @app.route('/api/libros/<int:id>', methods = ['GET'])
+@jwt_required() 
 def listar_libro(id):
     cursor = mysql.connection.cursor()
     sql = "SELECT * FROM libros WHERE id = %s"
@@ -68,7 +85,12 @@ def listar_libro(id):
 
 # POST /api/libros   para registrar un libro
 @app.route('/api/libros', methods=['POST'])
-def registrar_libro():
+@jwt_required()  #proteccion con el decorador jwt
+def registrar_libro():  
+    #token = request.headers.get('Authorization')
+    #if token != 'Bearer 12345':
+    #    return jsonify({"error": "no autorizado"}),401
+
     datos = request.get_json(silent=True)
 
     titulo = datos.get('titulo')
