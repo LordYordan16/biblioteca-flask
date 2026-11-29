@@ -2,8 +2,8 @@ import os
 from dotenv import load_dotenv
 from flask import Flask, request, jsonify, render_template
 from flask_mysqldb import MySQL
-from flask_jwt_extended import JWTManager, create_access_token, jwt_required
-
+from flask_jwt_extended import JWTManager, create_access_token, jwt_required, get_jwt
+from werkzeug.security import check_password_hash
 load_dotenv(override=True)
 
 app = Flask(__name__)
@@ -27,14 +27,24 @@ def inicio():
 
 @app.route('/login', methods=['POST'])
 def login():
-    data = request.get_json()
-    username = data['username']
-    password = data['password']
-    if username == 'admin' and password == '123':
-        #return jsonify({"token": "12345"})
-        token = create_access_token(identity=username)
-        return jsonify(access_token=token)
-    return jsonify({"error": "credenciales incorrectas"}),401
+    data = request.get_json(silent=True) or {}
+    username = data.get('username', '').strip()
+    password = data.get('password', '')
+
+    cursor = mysql.connection.cursor()
+    sql = "SELECT * FROM usuario WHERE username = %s AND activo = 1"
+    cursor.execute(sql, (username,))
+    usuario = cursor.fetchone()
+    cursor.close()
+
+    if usuario and check_password_hash(usuario['password_hash'], password):
+        token = create_access_token(
+            identity=str(usuario['id_usuario']),
+            additional_claims={"rol": usuario['rol'], "username": usuario['username']}
+        )
+        return jsonify(access_token=token, rol=usuario['rol'], username=usuario['username'])
+
+    return jsonify({"error": "Credenciales incorrectas"}), 401
 
 @app.route('/libros')
 def lista_de_libros():
@@ -125,8 +135,12 @@ def modificar_libro(id):
 
 # DELETE elimina un libro con id
 # DELETE /api/libros/id
-@app.route('/api/libros/<int:id>', methods = ['DELETE'])
+@app.route('/api/libros/<int:id>', methods=['DELETE'])
+@jwt_required()
 def eliminar_libro(id):
+    if get_jwt().get('rol') != 'admin':
+        return jsonify({"error": "No tiene permiso para eliminar libros"}), 403
+
     #verificar si el libro tiene prestamos
     sql = "SELECT count(*) as total FROM prestamos WHERE libro_id = %s"
     cursor = mysql.connection.cursor()
