@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block titulo %}Biblioteca{% endblock %}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+    <div class="container">
+        <a class="navbar-brand" href="/">📚 Biblioteca</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="menu">
+            <ul class="navbar-nav me-auto">
+                <li class="nav-item"><a class="nav-link {% if request.path == '/' %}active{% endif %}" href="/">Inicio</a></li>
+                <li class="nav-item"><a class="nav-link {% if request.path == '/libros' %}active{% endif %}" href="/libros">Libros</a></li>
+                <li class="nav-item"><a class="nav-link {% if request.path == '/registrar-libro' %}active{% endif %}" href="/registrar-libro">Registrar libro</a></li>
+                <li class="nav-item"><a class="nav-link {% if request.path == '/buscar-libro' %}active{% endif %}" href="/buscar-libro">Buscar libro</a></li>
+                <li class="nav-item"><a class="nav-link {% if request.path == '/biblioteca' %}active{% endif %}" href="/biblioteca">Préstamos</a></li>
+            </ul>
+            <div id="zonaUsuario" class="d-flex align-items-center text-white"></div>
+        </div>
+    </div>
+</nav>
+
+<main class="container py-4">
+    {% block contenido %}{% endblock %}
+</main>
+
+<footer class="text-center text-muted py-3">
+    Programación Web III - Laboratorio Flask
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="{{ url_for('static', filename='auth.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

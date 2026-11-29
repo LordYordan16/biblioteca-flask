@@ -14,7 +14,7 @@ document.addEventListener("DOMContentLoaded", function() {
 
 function listarLibros() {
 
-    fetch("/api/libros")
+    authFetch("/api/libros")
     .then(response => response.json())
     .then(data => {
 
@@ -79,7 +79,7 @@ function registrarLibro() {
         stock: stock
     };
 
-    fetch("/api/libros", {
+    authFetch("/api/libros", {
         method: "POST",
         headers: {
             "Content-Type": "application/json"
@@ -117,7 +117,7 @@ function buscarLibro() {
         return;
     }
 
-    fetch("/api/libros/" + id)
+    authFetch("/api/libros/" + id)
     .then(response => response.json())
     .then(data => {
 
@@ -147,7 +147,7 @@ function cargarLibroEditar() {
 
     let id = document.getElementById("editarId").value;
 
-    fetch("/api/libros/" + id)
+    authFetch("/api/libros/" + id)
     .then(response => response.json())
     .then(data => {
 
@@ -189,7 +189,7 @@ function modificarLibro() {
         stock: stock
     };
 
-    fetch("/api/libros/" + id, {
+    authFetch("/api/libros/" + id, {
         method: "PUT",
         headers: {
             "Content-Type": "application/json"
@@ -221,7 +221,7 @@ function eliminarLibro(id) {
         return;
     }
 
-    fetch("/api/libros/" + id, {
+    authFetch("/api/libros/" + id, {
         method: "DELETE"
     })
     .then(response => response.json())
@@ -246,7 +246,7 @@ function cargarLibros() {
 
     if (!select) return;
 
-    fetch("/api/libros")
+    authFetch("/api/libros")
     .then(response => response.json())
     .then(data => {
 
@@ -274,7 +274,7 @@ function cargarPrestamos() {
     let tabla = document.getElementById("tablaPrestamos");
     if (!tabla) return;
 
-    fetch("/api/prestamos")
+    authFetch("/api/prestamos")
     .then(response => response.json())
     .then(data => {
 
@@ -342,7 +342,7 @@ function registrarPrestamo() {
         estudiante: estudiante
     };
 
-    fetch("/api/prestamos", {
+    authFetch("/api/prestamos", {
         method: "POST",
         headers: {
             "Content-Type": "application/json"
@@ -369,7 +369,7 @@ function registrarPrestamo() {
 
 function devolverPrestamo(id) {
 
-    fetch("/api/prestamos/" + id, {
+    authFetch("/api/prestamos/" + id, {
         method: "PATCH"
     })
     .then(response => response.json())

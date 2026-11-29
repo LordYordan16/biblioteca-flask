@@ -22,8 +22,11 @@ jwt = JWTManager(app)
 
 @app.route('/')
 def inicio():
-    #return f"Conexion  BD biblioteca funcionando!!!!"
-    return jsonify({"mensaje":"API Biblioteca funcionando"})
+    return render_template("bienvenida.html")
+
+@app.route('/ingresar')
+def pagina_login():
+    return render_template("login.html")
 
 @app.route('/login', methods=['POST'])
 def login():

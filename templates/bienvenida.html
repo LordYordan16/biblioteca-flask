@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+
+{% block titulo %}Bienvenida - Biblioteca{% endblock %}
+
+{% block contenido %}
+<div class="p-5 mb-4 bg-white rounded-3 shadow-sm text-center">
+    <h1 class="display-5 fw-bold">Bienvenido a la Biblioteca</h1>
+    <p class="lead">Sistema de gestión de libros y préstamos con autenticación JWT y roles.</p>
+    <a href="/ingresar" class="btn btn-primary btn-lg me-2">Iniciar sesión</a>
+    <a href="/libros" class="btn btn-outline-secondary btn-lg">Ver libros</a>
+</div>
+{% endblock %}

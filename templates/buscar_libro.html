@@ -1,23 +1,20 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
-</head>
-<body>
-    
-<h2>Buscar libro por ID</h2>
+{% extends "base.html" %}
 
-<label>ID del libro:</label>
-<input type="number" id="idBuscar" min="1">
+{% block titulo %}Buscar libro{% endblock %}
 
-<button onclick="buscarLibro()">Buscar libro</button>
+{% block contenido %}
+<h2 class="mb-3">Buscar libro por ID</h2>
+<div class="card shadow-sm" style="max-width: 500px;">
+    <div class="card-body">
+        <label class="form-label">ID del libro</label>
+        <input type="number" id="idBuscar" min="1" class="form-control mb-3">
+        <button class="btn btn-primary" onclick="buscarLibro()">Buscar libro</button>
+        <h5 class="mt-4">Resultado de la búsqueda</h5>
+        <p id="resultadoBusqueda" style="white-space: pre-line;"></p>
+    </div>
+</div>
+{% endblock %}
 
-<h3>Resultado de la búsqueda</h3>
-
-<p id="resultadoBusqueda"></p>
-
-<script src="/static/biblioteca.js"></script>
-</body>
-</html>
+{% block scripts %}
+<script src="{{ url_for('static', filename='biblioteca.js') }}"></script>
+{% endblock %}
